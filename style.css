@@ -2036,3 +2036,673 @@ body.mode-mobile .stud-choice-dock {
     max-height: 520px !important;
   }
 }
+
+/* =========================================
+   테이블 리셋 버튼 & 라운드 종료 전원 패 공개
+   ========================================= */
+.btn-reset-table {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(127, 29, 29, 0.72);
+  color: #fecaca;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-reset-table:hover {
+  background: rgba(185, 28, 28, 0.9);
+  color: #ffffff;
+  border-color: #f87171;
+}
+
+/* 폴드한 플레이어도 라운드 종료 후 공개된 카드는 선명하게 표시 */
+.seat.folded.cards-revealed {
+  opacity: 0.88 !important;
+}
+
+.seat.folded.cards-revealed .seat-cards .poker-card {
+  filter: none !important;
+  opacity: 1 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* =========================================
+   설정 모달 (인게임/로비 공용)
+   ========================================= */
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.76);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.settings-overlay.open {
+  display: flex;
+}
+
+.settings-modal {
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 18px;
+  padding: 20px;
+  color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.settings-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.settings-section {
+  margin-bottom: 18px;
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
+.settings-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.settings-value-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ui-scale-slider {
+  width: 100%;
+  accent-color: #fbbf24;
+  cursor: pointer;
+  margin: 6px 0 10px;
+}
+
+.ui-scale-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.ui-scale-btn {
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ui-scale-btn.active {
+  border-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.theme-card {
+  position: relative;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.55);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.theme-card.active {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.theme-card.coming-soon {
+  opacity: 0.65;
+}
+
+.theme-card-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-bottom: 3px;
+}
+
+.theme-card-status {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.theme-card.coming-soon .theme-card-status {
+  color: #fbbf24;
+}
+
+/* 베팅 컨트롤 드래그 위치 고정 (순간이동 방지) */
+#betting-dock.custom-pos,
+body.mode-mobile #betting-dock.custom-pos {
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* 상단 바 설정 버튼 스타일 (기존 status-pill 디자인 통일) */
+#pill-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(15, 23, 42, 0.88);
+  color: #fbbf24;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: all 0.15s ease;
+}
+
+#pill-settings:hover {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  transform: translateY(-1px);
+}
+
+#pill-settings:active {
+  transform: translateY(0);
+}
+
+/* =========================================
+   테마: 🪟 Glass (Dark Frosted Glassmorphism)
+   ========================================= */
+body[data-theme="glass"] {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 50% 45%, #111827 0%, #050811 100%) !important;
+  color: #f8fafc !important;
+}
+
+body[data-theme="glass"] header,
+body[data-theme="glass"] .top-bar,
+body[data-theme="glass"] .status-bar {
+  background: rgba(15, 23, 42, 0.45) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+}
+
+body[data-theme="glass"] .status-pill,
+body[data-theme="glass"] .pill,
+body[data-theme="glass"] #pill-settings {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+body[data-theme="glass"] #pill-settings:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+body[data-theme="glass"] .poker-table-wrap,
+body[data-theme="glass"] .table-stage,
+body[data-theme="glass"] .poker-table {
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(255, 255, 255, 0.09) 0%, rgba(15, 23, 42, 0.55) 65%, rgba(2, 6, 23, 0.78) 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 -20px 40px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(20px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(135%) !important;
+}
+
+body[data-theme="glass"] #pot-badge {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+body[data-theme="glass"] #table-status-text {
+  background: rgba(15, 23, 42, 0.48) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e2e8f0 !important;
+  border-radius: 999px;
+  backdrop-filter: blur(12px) !important;
+}
+
+body[data-theme="glass"] #seats-container .seat {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+body[data-theme="glass"] #seats-container .seat.is-me {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+body[data-theme="glass"] #seats-container .seat.active-turn {
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+body[data-theme="glass"] .poker-card.back {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(148, 163, 184, 0.12) 50%, rgba(15, 23, 42, 0.65) 100%),
+    #1e293b !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.38) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+body[data-theme="glass"] #betting-dock,
+body[data-theme="glass"] .stud-choice-dock {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+}
+
+body[data-theme="glass"] #btn-start-game,
+body[data-theme="glass"] #btn-call,
+body[data-theme="glass"] .stud-confirm-btn {
+  background: rgba(16, 185, 129, 0.35) !important;
+  border: 1px solid rgba(52, 211, 153, 0.6) !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  backdrop-filter: blur(8px);
+}
+
+body[data-theme="glass"] #btn-raise {
+  background: rgba(56, 189, 248, 0.32) !important;
+  border: 1px solid rgba(125, 211, 252, 0.6) !important;
+  color: #f0f9ff !important;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  backdrop-filter: blur(8px);
+}
+
+body[data-theme="glass"] #btn-fold {
+  background: rgba(244, 63, 94, 0.3) !important;
+  border: 1px solid rgba(253, 164, 175, 0.5) !important;
+  color: #fff1f2 !important;
+  box-shadow: 0 4px 16px rgba(244, 63, 94, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  backdrop-filter: blur(8px);
+}
+
+body[data-theme="glass"] .card,
+body[data-theme="glass"] .panel,
+body[data-theme="glass"] .open-rooms-panel,
+body[data-theme="glass"] .settings-modal {
+  background: rgba(15, 23, 42, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+}
+
+/* =========================================
+   Glass 테마 전용 테이블 펠트 & 테두리 색상 (안전 버전)
+   ========================================= */
+body[data-theme="glass"] .poker-table,
+body[data-theme="glass"] .table-oval,
+body[data-theme="glass"] .table-felt,
+body[data-theme="glass"] .table-surface,
+body[data-theme="glass"] .game-table {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(148, 197, 255, 0.22) 0%, rgba(30, 41, 59, 0.62) 60%, rgba(15, 23, 42, 0.85) 100%) !important;
+  background-color: rgba(30, 41, 59, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    0 0 0 4px rgba(148, 163, 184, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    inset 0 2px 16px rgba(255, 255, 255, 0.22),
+    inset 0 -18px 36px rgba(2, 6, 23, 0.65) !important;
+}
+
+/* =========================================
+   인게임 나가기 버튼 (상단 바 & 설정 모달)
+   ========================================= */
+#pill-leave {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  background: rgba(127, 29, 29, 0.78);
+  color: #fecaca;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: all 0.15s ease;
+}
+
+#pill-leave:hover {
+  background: rgba(185, 28, 28, 0.92);
+  border-color: #f87171;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Glass 테마 적용 시 나가기 버튼 스타일 */
+body[data-theme="glass"] #pill-leave {
+  background: rgba(244, 63, 94, 0.28) !important;
+  border-color: rgba(253, 164, 175, 0.55) !important;
+  color: #ffe4e6 !important;
+  backdrop-filter: blur(12px);
+}
+
+/* 설정 모달 하단 게임 나가기 버튼 */
+.settings-leave-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  background: rgba(153, 27, 27, 0.75);
+  color: #fee2e2;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.settings-leave-btn:hover {
+  background: rgba(220, 38, 38, 0.9);
+  border-color: #fca5a5;
+  color: #ffffff;
+}
+
+/* =========================================
+   🃏 증강 포커 (Augment Poker) 전용 스타일
+   ========================================= */
+/* 증강 선택 모달 (첫 3핸드 시작 시 3장 중 1장 선택) */
+.augment-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(8px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 9500;
+}
+
+.augment-overlay.open {
+  display: flex;
+}
+
+.augment-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.augment-round-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fbbf24;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.augment-heading {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.augment-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 760px;
+}
+
+@media (max-width: 680px) {
+  .augment-cards-grid {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+    gap: 10px;
+  }
+}
+
+.aug-pick-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.aug-pick-card:hover {
+  transform: translateY(-5px);
+  border-color: #fbbf24;
+  box-shadow: 0 16px 36px rgba(245, 158, 11, 0.28);
+}
+
+.aug-pick-card.type-active {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.aug-pick-card.type-active:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 16px 36px rgba(56, 189, 248, 0.3);
+}
+
+.aug-type-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.aug-type-tag.passive {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.aug-type-tag.active {
+  background: rgba(14, 165, 233, 0.22);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.aug-card-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.aug-card-desc {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+.seat-augments {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 4px;
+  max-width: 145px;
+}
+
+.seat-aug-chip {
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.seat-aug-chip.active-skill {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+}
+
+.seat-aug-chip.depleted {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.augment-active-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.aug-skill-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.35) 0%, rgba(3, 105, 161, 0.65) 100%);
+  color: #f0f9ff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+  transition: all 0.15s ease;
+}
+
+.aug-skill-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.55) 0%, rgba(2, 132, 199, 0.85) 100%);
+  border-color: #bae6fd;
+  transform: translateY(-1px);
+}
+
+.aug-skill-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.6);
+}
+
+.poker-card.erebus-dark {
+  background: radial-gradient(circle at 50% 50%, #111827 0%, #030712 100%) !important;
+  border: 1.5px solid rgba(139, 92, 246, 0.55) !important;
+  color: transparent !important;
+  box-shadow: 0 0 12px rgba(88, 28, 135, 0.65), inset 0 0 10px #000000 !important;
+}
+
+.poker-card.erebus-dark * {
+  visibility: hidden !important;
+}
+
+.poker-card.erebus-dark::after {
+  content: "🌑";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+
+.poker-card.hypnosis-revealed {
+  box-shadow: 0 0 0 2px #f43f5e, 0 4px 12px rgba(244, 63, 94, 0.55) !important;
+}
+
+.seat-cards.three-cards .poker-card {
+  margin-left: -4px;
+}
+.seat-cards.three-cards .poker-card:first-child {
+  margin-left: 0;
+}
