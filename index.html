@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chan's Table — Private Poker Lounge</title>
+  <!-- 영문 세리프(Cinzel) + 한글(Pretendard) 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- 스타일시트 연결 -->
+  <link rel="stylesheet" href="style.css" />
+  <!-- P2P 멀티플레이 통신용 PeerJS -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body class="mode-pc">
+
+  <!-- 상단 네비게이션 -->
+  <nav class="navbar">
+    <div class="brand" onclick="navigateTo(1)">
+      <div class="brand-emblem">♠</div>
+      <div class="brand-name">CHAN'S TABLE</div>
+    </div>
+    <div class="nav-pills">
+      <button id="pill-sound" class="nav-pill selected" onclick="toggleSound()" title="효과음 켜기/끄기">
+        <span id="pill-sound-icon">🔊</span>
+        <span id="pill-sound-text">효과음 ON</span>
+      </button>
+      <button id="pill-device" class="nav-pill" onclick="navigateTo(1)">
+        <span id="pill-device-icon">🖥️</span>
+        <span id="pill-device-text">환경 선택</span>
+      </button>
+      <button id="pill-game" class="nav-pill" onclick="navigateTo(2)" style="display: none;">
+        <span>🃏</span>
+        <span id="pill-game-text">종목 선택</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="stage">
+
+    <!-- STEP 1: PC / Mobile 플랫폼 선택 -->
+    <section id="screen-1" class="screen active">
+      <div class="hero-header">
+        <div class="step-eyebrow">Step 01 · Environment</div>
+        <h1>플레이 환경을 선택하세요</h1>
+        <p>디바이스 화면 비율에 맞춰 테이블 시점과 베팅 컨트롤러가 최적화됩니다.</p>
+      </div>
+
+      <div class="device-grid">
+        <div class="device-card" onclick="chooseDevice('pc')">
+          <div class="device-preview">
+            <div class="mockup-pc">
+              <div class="mockup-oval"></div>
+            </div>
+          </div>
+          <h2>PC Desktop</h2>
+          <p>와이드 오벌 테이블 뷰와 키보드 단축키(Space·R·F)로<br>빠르고 쾌적하게 플레이합니다.</p>
+          <div class="feature-tags">
+            <span class="f-tag">가로형 풀 테이블</span>
+            <span class="f-tag">단축키 지원</span>
+            <span class="f-tag">멀티 스탯 뷰</span>
+          </div>
+        </div>
+
+        <div class="device-card" onclick="chooseDevice('mobile')">
+          <div class="device-preview">
+            <div class="mockup-mobile">
+              <div class="mockup-mobile-table"></div>
+              <div class="mockup-mobile-bar"></div>
+            </div>
+          </div>
+          <h2>Mobile Touch</h2>
+          <p>세로 화면에 맞춘 7인 컴팩트 배치와<br>엄지손가락 전용 하단 베팅 슬라이더를 제공합니다.</p>
+          <div class="feature-tags">
+            <span class="f-tag">세로 최적화</span>
+            <span class="f-tag">원핸드 베팅 바</span>
+            <span class="f-tag">카드 쪼기(Squeeze)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: 포커 종목 선택 -->
+    <section id="screen-2" class="screen">
+      <div class="hero-header">
+        <div class="step-eyebrow">Step 02 · Discipline</div>
+        <h1>포커 종목을 선택하세요</h1>
+        <p>3인부터 최대 7인까지 친구들과 프라이빗 테이블을 열 수 있습니다.</p>
+      </div>
+
+      <div class="game-grid">
+        <!-- 텍사스 홀덤 -->
+        <div class="game-card" onclick="chooseGame('holdem', '텍사스 홀덤')">
+          <div>
+            <div class="card-fan-stage fan-holdem">
+              <div class="mini-card black c1"><span>A</span><span class="center-suit">♠</span></div>
+              <div class="mini-card black c2"><span>K</span><span class="center-suit">♠</span></div>
+            </div>
+            <div class="game-title-row">
+              <h3>텍사스 홀덤</h3>
+            </div>
+            <span class="en-sub">NO-LIMIT TEXAS HOLD'EM</span>
+            <p class="game-desc">
+              개인 홀카드 2장과 바닥의 커뮤니티 카드 5장을 조합해 최고의 5장 족보를 겨루는 정통 포커입니다.
+            </p>
+          </div>
+          <div class="game-footer">
+            <span>개인 2장 · 공유 5장</span>
+            <span class="play-arrow">선택하기 →</span>
+          </div>
+        </div>
+
+        <!-- 세븐포커 -->
+        <div class="game-card" onclick="chooseGame('seven', '세븐포커')">
+          <div>
+            <div class="card-fan-stage fan-seven">
+              <div class="mini-card red c1"><span>7</span><span class="center-suit">♦</span></div>
+              <div class="mini-card black c2"><span>7</span><span class="center-suit">♣</span></div>
+              <div class="mini-card black c3"><span>7</span><span class="center-suit">♠</span></div>
+            </div>
+            <div class="game-title-row">
+              <h3>세븐포커</h3>
+            </div>
+            <span class="en-sub">7-CARD STUD POKER</span>
+            <p class="game-desc">
+              공유 카드 없이 각자 7장(비공개 3장, 공개 4장)을 받아 상대의 오픈 패를 읽으며 심리전을 펼칩니다.
+            </p>
+          </div>
+          <div class="game-footer">
+            <span>개인 7장 (4장 오픈)</span>
+            <span class="play-arrow">선택하기 →</span>
+          </div>
+        </div>
+
+        <!-- 오마하 홀덤 -->
+        <div class="game-card" onclick="chooseGame('omaha', '오마하 홀덤')">
+          <div>
+            <div class="card-fan-stage fan-omaha">
+              <div class="mini-card red c1"><span>A</span><span class="center-suit">♥</span></div>
+              <div class="mini-card red c2"><span>A</span><span class="center-suit">♦</span></div>
+              <div class="mini-card black c3"><span>K</span><span class="center-suit">♣</span></div>
+              <div class="mini-card black c4"><span>Q</span><span class="center-suit">♠</span></div>
+            </div>
+            <div class="game-title-row">
+              <h3>오마하 홀덤</h3>
+            </div>
+            <span class="en-sub">POT-LIMIT OMAHA (PLO)</span>
+            <p class="game-desc">
+              개인 카드 4장 중 <strong>반드시 2장</strong>, 공유 카드 5장 중 <strong>반드시 3장</strong>을 사용해 폭발적인 족보 승부를 즐깁니다.
+            </p>
+          </div>
+          <div class="game-footer">
+            <span>개인 4장 · 공유 5장</span>
+            <span class="play-arrow">선택하기 →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-back">
+        <button onclick="navigateTo(1)">← 플레이 환경(PC / Mobile) 다시 선택</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: 프라이빗 라운지 입장 -->
+    <section id="screen-3" class="screen">
+      <div class="hero-header">
+        <div class="step-eyebrow">Step 03 · Private Table</div>
+        <h1>프라이빗 테이블 입장</h1>
+        <p>새 테이블을 개설하거나 친구에게 받은 입장 코드를 입력하세요.</p>
+      </div>
+
+      <div class="lounge-panel">
+        <div class="config-banner">
+          <div class="config-info">
+            <span class="config-label">SELECTED TABLE</span>
+            <span class="config-value" id="selected-summary">🖥️ PC · 텍사스 홀덤</span>
+          </div>
+          <button class="btn-ghost" onclick="navigateTo(2)">종목 변경</button>
+        </div>
+
+        <div class="field-group">
+          <label for="player-name">플레이어 닉네임</label>
+          <input type="text" id="player-name" class="luxury-input" placeholder="테이블에 표시될 닉네임 (최대 10자)" maxlength="10" />
+        </div>
+
+        <div class="field-group">
+          <label>시작 칩 / 블라인드 설정 (방장 전용)</label>
+          <div class="chip-presets">
+            <button type="button" class="preset-btn active" onclick="selectPreset(this, '10,000 / 50-100')">
+              캐주얼
+              <span>10K (50/100)</span>
+            </button>
+            <button type="button" class="preset-btn" onclick="selectPreset(this, '30,000 / 100-200')">
+              스탠다드
+              <span>30K (100/200)</span>
+            </button>
+            <button type="button" class="preset-btn" onclick="selectPreset(this, '100,000 / 500-1,000')">
+              하이롤러
+              <span>100K (500/1K)</span>
+            </button>
+            <button type="button" class="preset-btn" onclick="selectPreset(this, 'CUSTOM')">
+              커스텀
+              <span>직접 입력</span>
+            </button>
+          </div>
+
+          <div id="custom-stake-box" class="custom-stake-box">
+            <div class="custom-field">
+              <label for="custom-stack">시작 칩</label>
+              <input type="number" id="custom-stack" value="20000" min="100" step="1000" />
+            </div>
+            <div class="custom-field">
+              <label for="custom-sb">스몰 (SB)</label>
+              <input type="number" id="custom-sb" value="100" min="1" step="10" oninput="syncBigBlind(this.value)" />
+            </div>
+            <div class="custom-field">
+              <label for="custom-bb">빅 (BB)</label>
+              <input type="number" id="custom-bb" value="200" min="2" step="20" />
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-create-room" class="btn-gold" onclick="handleCreateRoom()">♠ 새 테이블 만들기 (방장)</button>
+
+        <div class="or-divider">OR JOIN WITH CODE</div>
+
+        <div class="code-join-box">
+          <input type="text" id="invite-code" placeholder="CODE (예: VIP77)" maxlength="6" />
+          <button class="btn-emerald" onclick="handleJoinRoom()">입장하기</button>
+        </div>
+      </div>
+
+      <div class="nav-back">
+        <button onclick="navigateTo(2)">← 포커 종목 다시 선택</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: 실시간 대기실 & 포커 테이블 -->
+    <section id="screen-4" class="screen">
+      <div class="table-wrapper">
+        <div class="poker-felt">
+          <div class="table-center-info">
+            <div class="room-code-badge" onclick="copyRoomCode()" title="클릭해서 방 코드 복사">
+              <span>ROOM:</span>
+              <span id="display-room-code">-----</span>
+              <span>📋</span>
+            </div>
+
+            <div id="pot-badge" class="pot-badge">
+              <span>🏆 POT:</span>
+              <span id="pot-amount">0</span>
+            </div>
+
+            <div id="community-cards" class="community-cards" style="display:none;">
+              <div class="card-slot"></div>
+              <div class="card-slot"></div>
+              <div class="card-slot"></div>
+              <div class="card-slot"></div>
+              <div class="card-slot"></div>
+            </div>
+
+            <div id="table-status-text" class="table-status-text">
+              친구들의 입장을 기다리는 중... (최소 2인부터 시작 가능)
+            </div>
+
+            <div class="center-actions">
+              <button id="btn-add-bot" class="btn-emerald" style="display:none; padding:11px 18px; border-radius:12px;" onclick="addTestBot()">
+                + 테스트 봇 추가
+              </button>
+              <button id="btn-rebuy" class="btn-emerald" style="display:none; padding:11px 18px; border-radius:12px;" onclick="requestRebuy()">
+                🪙 칩 리바인
+              </button>
+              <button id="btn-start-game" class="btn-gold" style="display:none; width:auto; padding:11px 26px;" onclick="startHoldemGame()">
+                ♠ 게임 시작하기
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7개 플레이어 좌석 -->
+        <div id="seats-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 하단 베팅 액션 컨트롤 바 (드래그 이동 가능) -->
+  <div id="betting-dock" class="betting-dock">
+    <div id="dock-drag-handle" class="dock-drag-handle" title="드래그하여 원하는 위치로 이동">
+      <span>⋮⋮ BETTING CONTROL (드래그 이동)</span>
+      <button type="button" class="dock-reset-btn" onclick="resetBettingDockPosition()">위치 초기화</button>
+    </div>
+
+    <div class="raise-controls">
+      <div class="raise-presets">
+        <button type="button" class="r-preset" onclick="setRaisePreset('MIN')">MIN</button>
+        <button type="button" class="r-preset" onclick="setRaisePreset('HALF')">1/2 POT</button>
+        <button type="button" class="r-preset" onclick="setRaisePreset('POT')">POT</button>
+        <button type="button" class="r-preset" onclick="setRaisePreset('ALLIN')">ALL-IN</button>
+      </div>
+      <input type="range" id="raise-slider" min="200" max="10000" step="50" oninput="updateRaiseLabel(this.value)" />
+    </div>
+
+    <div class="action-buttons">
+      <button id="btn-fold" class="act-btn btn-fold" onclick="sendAction('FOLD')">폴드 (Fold)</button>
+      <button id="btn-call" class="act-btn btn-call" onclick="sendAction('CALL')">체크 (Check)</button>
+      <button id="btn-raise" class="act-btn btn-raise" onclick="sendAction('RAISE')">레이즈 200</button>
+    </div>
+  </div>
+
+  <!-- 하단 실시간 내 족보 표시 HUD -->
+  <div id="my-hand-hud" class="my-hand-hud">
+    <span class="hud-label">현재 족보</span>
+    <span id="my-hand-rank-text" class="hud-rank">-</span>
+  </div>
+
+  <!-- 로직 스크립트 연결 -->
+  <script src="app.js"></script>
+</body>
+</html>

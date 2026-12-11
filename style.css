@@ -1,0 +1,1751 @@
+:root {
+  --bg-void: #06090e;
+  --bg-felt: #0c1f1a;
+  --panel-glass: rgba(15, 23, 34, 0.78);
+  --card-surface: linear-gradient(145deg, rgba(24, 35, 52, 0.92), rgba(13, 19, 30, 0.96));
+  --gold-light: #fde68a;
+  --gold-main: #d4af37;
+  --gold-dark: #996515;
+  --emerald-glow: #10b981;
+  --emerald: #10b981;
+  --crimson: #e11d48;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #94a3b8;
+  --border-subtle: rgba(212, 175, 55, 0.22);
+  --border-bright: rgba(212, 175, 55, 0.65);
+  --shadow-luxury: 0 24px 60px -12px rgba(0, 0, 0, 0.75);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.18), transparent),
+    radial-gradient(ellipse 60% 45% at 50% 105%, rgba(212, 175, 55, 0.12), transparent),
+    radial-gradient(circle at 50% 35%, #112420 0%, #070b11 75%);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* 미세한 펠트 노이즈 질감 오버레이 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 상단 네비게이션 바 */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: rgba(6, 9, 14, 0.8);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-main), var(--gold-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #090d14;
+  font-weight: 900;
+  font-size: 1.1rem;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+.brand-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+  background: linear-gradient(to right, #fff, var(--gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nav-pills {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.nav-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-pill:hover {
+  border-color: var(--gold-main);
+  color: var(--text-primary);
+}
+
+.nav-pill.selected {
+  background: rgba(212, 175, 55, 0.14);
+  border-color: var(--gold-main);
+  color: var(--gold-light);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.18);
+}
+
+/* 메인 레이아웃 컨테이너 */
+.stage {
+  width: 100%;
+  max-width: 1020px;
+  margin-top: 64px;
+  position: relative;
+  z-index: 1;
+  transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.mode-mobile .stage {
+  max-width: 440px;
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: stageReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes stageReveal {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 타이틀 헤더 */
+.hero-header {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.step-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--gold-main);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.step-eyebrow::before,
+.step-eyebrow::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-main));
+}
+
+.step-eyebrow::after {
+  background: linear-gradient(90deg, var(--gold-main), transparent);
+}
+
+.hero-header h1 {
+  font-size: 2.15rem;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin-bottom: 10px;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+body.mode-mobile .hero-header h1 {
+  font-size: 1.65rem;
+}
+
+.hero-header p {
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+/* =========================================
+   STEP 1: PC / Mobile 플랫폼 선택 카드
+   ========================================= */
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+@media (max-width: 680px) {
+  .device-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.device-card {
+  background: var(--card-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 34px 28px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-luxury);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.device-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.device-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-bright);
+  box-shadow: 0 28px 65px -10px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.15);
+}
+
+.device-card:hover::before {
+  opacity: 1;
+}
+
+.device-preview {
+  width: 140px;
+  height: 92px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.mockup-pc {
+  width: 126px;
+  height: 78px;
+  border: 2px solid var(--gold-main);
+  border-radius: 10px;
+  background: radial-gradient(ellipse at center, #13392e 0%, #091713 100%);
+  position: relative;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mockup-pc::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  width: 44px;
+  height: 8px;
+  background: linear-gradient(to bottom, var(--gold-main), var(--gold-dark));
+  border-radius: 0 0 4px 4px;
+}
+
+.mockup-oval {
+  width: 86px;
+  height: 44px;
+  border: 1.5px solid rgba(253, 230, 138, 0.55);
+  border-radius: 999px;
+}
+
+.mockup-mobile {
+  width: 54px;
+  height: 92px;
+  border: 2px solid var(--gold-main);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at center, #13392e 0%, #091713 100%);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 6px;
+}
+
+.mockup-mobile-table {
+  width: 34px;
+  height: 52px;
+  border: 1.5px solid rgba(253, 230, 138, 0.55);
+  border-radius: 999px;
+}
+
+.mockup-mobile-bar {
+  width: 100%;
+  height: 10px;
+  background: rgba(212, 175, 55, 0.4);
+  border-radius: 3px;
+}
+
+.device-card h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.device-card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.feature-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.f-tag {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--gold-light);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+/* =========================================
+   STEP 2: 포커 종목 선택 카드
+   ========================================= */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+body.mode-mobile .game-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 840px) {
+  .game-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.game-card {
+  background: var(--card-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 28px 24px 22px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-luxury);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.game-card:hover {
+  transform: translateY(-7px);
+  border-color: var(--gold-main);
+  box-shadow: 0 30px 65px -10px rgba(0, 0, 0, 0.9), 0 0 28px rgba(16, 185, 129, 0.2);
+}
+
+.card-fan-stage {
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.mini-card {
+  width: 52px;
+  height: 74px;
+  background: linear-gradient(160deg, #ffffff 0%, #e2e8f0 100%);
+  border-radius: 7px;
+  box-shadow: -3px 6px 14px rgba(0, 0, 0, 0.55);
+  border: 1px solid #cbd5e1;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.mini-card.black { color: #0f172a; }
+.mini-card.red { color: #e11d48; }
+
+.mini-card .center-suit {
+  font-size: 1.35rem;
+  align-self: center;
+  margin-bottom: 4px;
+}
+
+.fan-holdem .c1 { transform: translateX(-16px) rotate(-10deg); }
+.fan-holdem .c2 { transform: translateX(16px) rotate(10deg); }
+.game-card:hover .fan-holdem .c1 { transform: translateX(-24px) translateY(-4px) rotate(-16deg); }
+.game-card:hover .fan-holdem .c2 { transform: translateX(24px) translateY(-4px) rotate(16deg); }
+
+.fan-seven .c1 { transform: translateX(-24px) rotate(-14deg); }
+.fan-seven .c2 { transform: translateY(-4px) rotate(0deg); z-index: 2; }
+.fan-seven .c3 { transform: translateX(24px) rotate(14deg); }
+.game-card:hover .fan-seven .c1 { transform: translateX(-34px) rotate(-20deg); }
+.game-card:hover .fan-seven .c2 { transform: translateY(-9px) scale(1.04); }
+.game-card:hover .fan-seven .c3 { transform: translateX(34px) rotate(20deg); }
+
+.fan-omaha .c1 { transform: translateX(-30px) rotate(-18deg); }
+.fan-omaha .c2 { transform: translateX(-10px) translateY(-3px) rotate(-6deg); }
+.fan-omaha .c3 { transform: translateX(10px) translateY(-3px) rotate(6deg); }
+.fan-omaha .c4 { transform: translateX(30px) rotate(18deg); }
+.game-card:hover .fan-omaha .c1 { transform: translateX(-42px) rotate(-24deg); }
+.game-card:hover .fan-omaha .c2 { transform: translateX(-14px) translateY(-6px) rotate(-8deg); }
+.game-card:hover .fan-omaha .c3 { transform: translateX(14px) translateY(-6px) rotate(8deg); }
+.game-card:hover .fan-omaha .c4 { transform: translateX(42px) rotate(24deg); }
+
+.game-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.game-card h3 {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.en-sub {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--gold-main);
+  display: block;
+  margin-bottom: 12px;
+}
+
+.game-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.58;
+  margin-bottom: 20px;
+}
+
+.game-desc strong {
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.game-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.play-arrow {
+  color: var(--gold-main);
+  font-weight: 700;
+  transition: transform 0.2s;
+}
+
+.game-card:hover .play-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================
+   STEP 3: VIP 라운지 입장 (방 생성 / 코드 입장)
+   ========================================= */
+.lounge-panel {
+  background: var(--panel-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-bright);
+  border-radius: 24px;
+  padding: 32px 28px;
+  max-width: 480px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-luxury), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.config-banner {
+  background: rgba(6, 9, 14, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.config-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.config-label {
+  font-size: 0.72rem;
+  color: var(--gold-main);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.config-value {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-ghost {
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid var(--border-subtle);
+  color: var(--gold-light);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ghost:hover {
+  background: rgba(212, 175, 55, 0.25);
+  border-color: var(--gold-main);
+}
+
+.field-group {
+  margin-bottom: 18px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.luxury-input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 9, 14, 0.75);
+  color: var(--text-primary);
+  font-size: 1rem;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.luxury-input:focus {
+  border-color: var(--gold-main);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.chip-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 460px) {
+  .chip-presets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.custom-stake-box {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(6, 9, 14, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 20px;
+  animation: stageReveal 0.25s ease forwards;
+}
+
+.custom-stake-box.open {
+  display: grid;
+}
+
+.custom-field label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--gold-light);
+  margin-bottom: 5px;
+}
+
+.custom-field input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 34, 0.9);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.custom-field input:focus {
+  border-color: var(--emerald-glow);
+}
+
+.preset-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 6px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.preset-btn span {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.preset-btn.active {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: var(--emerald-glow);
+  color: #a7f3d0;
+}
+
+.btn-gold {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 50%, #b8860b 100%);
+  color: #090d14;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-gold:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(212, 175, 55, 0.45);
+  filter: brightness(1.05);
+}
+
+.btn-gold:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.code-join-box {
+  display: flex;
+  gap: 10px;
+}
+
+.code-join-box input {
+  flex: 1;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 9, 14, 0.75);
+  color: var(--gold-light);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.code-join-box input:focus {
+  border-color: var(--emerald-glow);
+}
+
+.btn-emerald {
+  padding: 0 22px;
+  border-radius: 12px;
+  border: 1px solid var(--emerald-glow);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-emerald:hover {
+  background: var(--emerald-glow);
+  color: #042f2e;
+}
+
+.nav-back {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.nav-back button {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.nav-back button:hover {
+  color: var(--gold-light);
+}
+
+/* =========================================
+   STEP 4: 실시간 포커 테이블 & 대기실 화면
+   ========================================= */
+.table-wrapper {
+  position: relative;
+  width: 100%;
+  height: 540px;
+  margin: 10px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.mode-mobile .table-wrapper {
+  height: 580px;
+}
+
+.poker-felt {
+  width: 82%;
+  height: 360px;
+  background: radial-gradient(ellipse at center, #154738 0%, #0b2920 75%, #071b15 100%);
+  border: 12px solid #2a1d15;
+  border-radius: 180px;
+  box-shadow:
+    0 0 0 3px var(--gold-main),
+    0 25px 60px rgba(0, 0, 0, 0.85),
+    inset 0 0 50px rgba(0, 0, 0, 0.65);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+body.mode-mobile .poker-felt {
+  width: 76%;
+  height: 440px;
+  border-width: 9px;
+  border-radius: 140px;
+}
+
+.table-center-info {
+  text-align: center;
+  z-index: 25;
+  position: relative;
+}
+
+.room-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(6, 9, 14, 0.78);
+  border: 1px solid var(--gold-main);
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--gold-light);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: transform 0.15s;
+}
+
+.room-code-badge:active {
+  transform: scale(0.96);
+}
+
+.table-status-text {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 14px;
+}
+
+.center-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 플레이어 좌석 (최대 7인) */
+.seat {
+  position: absolute;
+  width: 118px;
+  background: rgba(11, 17, 26, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 8px 10px;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+  transition: all 0.25s ease;
+  z-index: 5;
+}
+
+.seat.occupied {
+  border-color: var(--gold-main);
+}
+
+.seat.is-me {
+  border-color: var(--emerald-glow);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+}
+
+.seat-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-stack {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  margin-top: 2px;
+}
+
+.seat-badge {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  background: var(--gold-main);
+  color: #090d14;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* PC 모드 7인 좌석 좌표 */
+body.mode-pc .seat-0 { bottom: 24px; left: 50%; transform: translateX(-50%); }
+body.mode-pc .seat-1 { bottom: 52px; left: 8%; }
+body.mode-pc .seat-2 { top: 52px; left: 8%; }
+body.mode-pc .seat-3 { top: 8px; left: 32%; }
+body.mode-pc .seat-4 { top: 8px; right: 32%; }
+body.mode-pc .seat-5 { top: 52px; right: 8%; }
+body.mode-pc .seat-6 { bottom: 52px; right: 8%; }
+
+/* Mobile 모드 7인 좌석 좌표 */
+body.mode-mobile .seat { width: 96px; padding: 6px 8px; }
+body.mode-mobile .seat-0 { bottom: 168px; left: 50%; transform: translateX(-50%); }
+body.mode-mobile .seat-1 { bottom: 240px; left: 2px; }
+body.mode-mobile .seat-2 { top: 115px; left: 2px; }
+body.mode-mobile .seat-3 { top: 8px; left: 16%; }
+body.mode-mobile .seat-4 { top: 8px; right: 16%; }
+body.mode-mobile .seat-5 { top: 115px; right: 2px; }
+body.mode-mobile .seat-6 { bottom: 240px; right: 2px; }
+
+/* 중앙 팟(Pot) 및 공유 카드 영역 */
+.pot-badge {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 9, 14, 0.85);
+  border: 1px solid var(--gold-main);
+  padding: 6px 18px;
+  border-radius: 999px;
+  color: var(--gold-light);
+  font-weight: 800;
+  font-size: 1rem;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.community-cards {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  min-height: 68px;
+  margin-bottom: 10px;
+}
+
+.card-slot {
+  width: 46px;
+  height: 66px;
+  border: 1.5px dashed rgba(212, 175, 55, 0.25);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.community-cards .poker-card {
+  width: 46px;
+  height: 66px;
+  font-size: 0.95rem;
+  animation: cardFlipIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cardFlipIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 플레이어 좌석 내 홀카드 & 포지션 배지 */
+.seat-cards {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  min-height: 48px;
+}
+
+.poker-card {
+  width: 36px;
+  height: 50px;
+  border-radius: 5px;
+  background: linear-gradient(160deg, #ffffff 0%, #e2e8f0 100%);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1.05;
+  user-select: none;
+}
+
+.poker-card.red { color: #e11d48; }
+.poker-card.black { color: #0f172a; }
+
+.poker-card.back {
+  background: repeating-linear-gradient(
+    45deg,
+    #1e293b,
+    #1e293b 4px,
+    #0f172a 4px,
+    #0f172a 8px
+  );
+  border: 1.5px solid var(--gold-main);
+}
+
+.dealer-chip {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff, #cbd5e1);
+  color: #090d14;
+  border: 2px solid var(--gold-main);
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.seat-bet {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-radius: 6px;
+  padding: 1px 6px;
+  display: inline-block;
+}
+
+/* 현재 턴 강조, 폴드 상태, 쇼다운 승자 표시 */
+.seat.active-turn {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35), 0 0 25px rgba(16, 185, 129, 0.6);
+  transform: scale(1.06);
+}
+
+body.mode-pc .seat-0.active-turn,
+body.mode-mobile .seat-0.active-turn {
+  transform: translateX(-50%) scale(1.06);
+}
+
+.seat.winner {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.5), 0 0 30px rgba(212, 175, 55, 0.85);
+  transform: scale(1.08);
+  z-index: 15;
+}
+
+body.mode-pc .seat-0.winner,
+body.mode-mobile .seat-0.winner {
+  transform: translateX(-50%) scale(1.08);
+}
+
+.seat.folded {
+  opacity: 0.42;
+  filter: grayscale(80%);
+}
+
+.seat-status-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fca5a5;
+  margin-top: 3px;
+}
+
+.seat-hand-rank {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #090d14;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+  border-radius: 6px;
+  padding: 2px 6px;
+  display: inline-block;
+}
+
+/* =========================================
+   베팅 액션 컨트롤 바 (드래그 이동 지원)
+   ========================================= */
+.betting-dock {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  width: min(92vw, 420px);
+  background: rgba(10, 15, 24, 0.94);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border-bright);
+  border-radius: 18px;
+  padding: 10px 16px 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88);
+  z-index: 120;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  touch-action: none;
+}
+
+body.mode-mobile .betting-dock {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: 14px;
+  width: min(94vw, 400px);
+}
+
+.betting-dock.visible {
+  display: flex;
+  animation: dockFadeIn 0.2s ease forwards;
+}
+
+@keyframes dockFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.betting-dock.custom-pos {
+  animation: none !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+}
+
+.dock-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: grab;
+  user-select: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.dock-drag-handle:active {
+  cursor: grabbing;
+}
+
+.dock-reset-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.dock-reset-btn:hover {
+  color: var(--gold-light);
+  border-color: var(--gold-main);
+}
+
+.raise-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.raise-controls input[type="range"] {
+  flex: 1;
+  accent-color: var(--gold-main);
+  cursor: pointer;
+}
+
+.raise-presets {
+  display: flex;
+  gap: 6px;
+}
+
+.r-preset {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--gold-light);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.r-preset:hover {
+  background: rgba(212, 175, 55, 0.2);
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.3fr;
+  gap: 10px;
+}
+
+.act-btn {
+  padding: 12px 10px;
+  border-radius: 11px;
+  border: none;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.act-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-fold {
+  background: rgba(225, 29, 72, 0.18);
+  border: 1px solid #e11d48;
+  color: #fda4af;
+}
+.btn-fold:hover:not(:disabled) { background: #e11d48; color: #fff; }
+
+.btn-call {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid var(--emerald-glow);
+  color: #6ee7b7;
+}
+.btn-call:hover:not(:disabled) { background: var(--emerald-glow); color: #042f2e; }
+
+.btn-raise {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+  color: #090d14;
+}
+.btn-raise:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+
+/* =========================================
+   하단 실시간 내 족보 표시 HUD
+   ========================================= */
+.my-hand-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 24px;
+  background: rgba(9, 13, 20, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--gold-main);
+  border-radius: 999px;
+  padding: 8px 18px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+  z-index: 95;
+  white-space: nowrap;
+}
+
+body.mode-mobile .my-hand-hud {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 126px;
+  padding: 6px 14px;
+}
+
+.my-hand-hud.visible {
+  display: inline-flex;
+}
+
+.my-hand-hud .hud-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.my-hand-hud .hud-rank {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--gold-light);
+  letter-spacing: -0.2px;
+}
+
+/* =========================================
+   25초 턴 제한 시간 타이머 바
+   ========================================= */
+.turn-timer-wrap {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.turn-timer-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--emerald-glow), var(--gold-main));
+  transition: width 0.2s linear, background-color 0.3s ease;
+}
+
+.turn-timer-bar.urgent {
+  background: var(--crimson);
+}
+
+/* =========================================
+   오마하 홀덤 (4장 홀카드) 좌석 레이아웃
+   ========================================= */
+.seat-cards.omaha {
+  gap: 2px;
+}
+
+.seat-cards.omaha .poker-card {
+  width: 24px;
+  height: 38px;
+  font-size: 0.66rem;
+}
+
+body.mode-mobile .seat-cards.omaha .poker-card {
+  width: 19px;
+  height: 32px;
+  font-size: 0.58rem;
+}
+
+/* =========================================
+   세븐포커 (7-Card Stud) 좌석 레이아웃
+   ========================================= */
+.seat.stud-seat {
+  width: 172px;
+}
+
+body.mode-mobile .seat.stud-seat {
+  width: 132px;
+}
+
+.seat-cards.seven {
+  gap: 0;
+  min-height: 46px;
+  align-items: center;
+}
+
+.seat-cards.seven .poker-card {
+  width: 24px;
+  height: 38px;
+  font-size: 0.65rem;
+  margin-left: -7px;
+  position: relative;
+  transition: transform 0.15s ease;
+}
+
+.seat-cards.seven .poker-card:first-child {
+  margin-left: 0;
+}
+
+/* 히든 카드와 오픈 카드 그룹 사이 간격 분리 */
+.seat-cards.seven .poker-card.group-gap {
+  margin-left: 6px;
+}
+
+/* 내 비공개(히든) 카드 시각적 구분 */
+.seat-cards.seven .poker-card.hole-peek {
+  border: 1.5px solid var(--emerald-glow);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45);
+  transform: translateY(-4px);
+}
+
+.seat-cards.seven .poker-card.hole-peek::after {
+  content: '히든';
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: rgba(16, 185, 129, 0.92);
+  color: #06281e;
+  white-space: nowrap;
+}
+
+body.mode-mobile .seat-cards.seven .poker-card {
+  width: 19px;
+  height: 32px;
+  font-size: 0.56rem;
+  margin-left: -6px;
+}
+
+body.mode-mobile .seat-cards.seven .poker-card.group-gap {
+  margin-left: 4px;
+}
+
+/* =========================================
+   한국식 세븐포커: 버리기 & 선택 오픈 도크
+   ========================================= */
+.stud-choice-dock {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  border-radius: 18px;
+  background: rgba(10, 15, 29, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+  min-width: 310px;
+}
+
+.stud-choice-dock.visible {
+  display: flex;
+}
+
+.stud-choice-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--gold-light);
+  text-align: center;
+}
+
+.stud-choice-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: -6px;
+}
+
+.stud-choice-cards {
+  display: flex;
+  gap: 14px;
+  margin: 4px 0;
+}
+
+.stud-pick-item {
+  position: relative;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.stud-pick-item:hover {
+  transform: translateY(-4px);
+}
+
+.stud-pick-item .poker-card {
+  width: 54px;
+  height: 78px;
+  font-size: 1.15rem;
+}
+
+.stud-pick-item.is-discard {
+  opacity: 0.48;
+  transform: translateY(4px);
+}
+
+.stud-pick-item.is-discard .poker-card {
+  border: 2px solid var(--crimson);
+}
+
+.stud-pick-item.is-open {
+  transform: translateY(-8px);
+}
+
+.stud-pick-item.is-open .poker-card {
+  border: 2px solid var(--emerald-glow);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.55);
+}
+
+.stud-pick-badge {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.stud-pick-badge.discard {
+  background: var(--crimson);
+}
+
+.stud-pick-badge.open {
+  background: var(--emerald);
+}
+
+.stud-confirm-btn {
+  width: 100%;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--gold-main), #b48a1e);
+  color: #0b0f19;
+  transition: opacity 0.2s ease;
+}
+
+.stud-confirm-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   1단계 연출: 칩 비행 · 액션 스탬프 · 팟 펌핑
+   ========================================= */
+.flying-chip {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 120;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+
+.flying-chip.gold {
+  background: radial-gradient(circle at 35% 35%, #fde68a, #d97706 75%, #92400e);
+  border: 2px dashed #fef3c7;
+}
+
+.flying-chip.red {
+  background: radial-gradient(circle at 35% 35%, #fca5a5, #dc2626 75%, #7f1d1d);
+  border: 2px dashed #fee2e2;
+}
+
+/* 좌석 위 액션 네온 스탬프 */
+.action-stamp {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.6);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 40;
+  background: rgba(11, 15, 25, 0.94);
+  border: 1.5px solid var(--emerald-glow);
+  color: #6ee7b7;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
+  animation: stampPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.action-stamp.check {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+}
+
+.action-stamp.raise {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+}
+
+/* 팟의 2배 이상 오버벳 강조 (붉은 테두리 + 진동) */
+.action-stamp.overbet {
+  border-color: #ef4444;
+  color: #fca5a5;
+  background: rgba(69, 10, 10, 0.95);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
+  animation: stampOverbet 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stampPop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.55);
+  }
+  18% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-4px) scale(1.12);
+  }
+  30% {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px) scale(0.9);
+  }
+}
+
+@keyframes stampOverbet {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+  15% { opacity: 1; transform: translateX(-50%) scale(1.22); }
+  22% { transform: translateX(calc(-50% - 5px)) scale(1.18); }
+  29% { transform: translateX(calc(-50% + 5px)) scale(1.18); }
+  36% { transform: translateX(calc(-50% - 4px)) scale(1.12); }
+  43% { transform: translateX(calc(-50% + 4px)) scale(1.12); }
+  50% { transform: translateX(-50%) scale(1.08); }
+  82% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.92); }
+}
+
+/* 중앙 POT 배지 스케일 펌핑 */
+.pot-badge.pot-pump {
+  animation: potPump 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes potPump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); box-shadow: 0 0 22px rgba(245, 158, 11, 0.75); }
+  100% { transform: scale(1); }
+}
+
+/* =========================================
+   2단계 연출: 올인(ALL-IN) & 텐션 쇼다운
+   ========================================= */
+/* 테이블 묵직한 진동 (Screen Shake) */
+.poker-table-wrap.table-shake,
+.table-stage.table-shake,
+#screen-4.table-shake {
+  animation: tableAllInShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes tableAllInShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-6px, 4px, 0); }
+  24% { transform: translate3d(6px, -4px, 0); }
+  36% { transform: translate3d(-5px, -3px, 0); }
+  48% { transform: translate3d(5px, 3px, 0); }
+  64% { transform: translate3d(-3px, 2px, 0); }
+  80% { transform: translate3d(2px, -1px, 0); }
+}
+
+/* 화면 가장자리 붉은/황금빛 비네팅 플래시 */
+.allin-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 110;
+  background: radial-gradient(circle at center, transparent 48%, rgba(220, 38, 38, 0.42) 85%, rgba(127, 29, 29, 0.78) 100%);
+  box-shadow: inset 0 0 60px rgba(245, 158, 11, 0.45);
+  animation: vignetteFlash 1.05s ease-out forwards;
+}
+
+@keyframes vignetteFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 올인 상태 플레이어 좌석 불꽃 오라(Glow) */
+.seat.is-allin {
+  border-color: #f97316 !important;
+  box-shadow:
+    0 0 18px rgba(249, 115, 22, 0.75),
+    0 0 34px rgba(239, 68, 68, 0.55),
+    inset 0 0 14px rgba(249, 115, 22, 0.35) !important;
+  animation: allinFlamePulse 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes allinFlamePulse {
+  0% {
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.65), 0 0 26px rgba(239, 68, 68, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 24px rgba(251, 146, 60, 0.95), 0 0 42px rgba(220, 38, 38, 0.75);
+  }
+}
+
+/* 올인 스탬프 강조 */
+.action-stamp.allin {
+  border-color: #fb923c;
+  color: #fff7ed;
+  background: linear-gradient(135deg, #dc2626, #ea580c);
+  font-size: 0.82rem;
+  padding: 5px 13px;
+  box-shadow: 0 0 22px rgba(249, 115, 22, 0.95);
+  animation: stampOverbet 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 올인 런아웃(텐션 모드) 심장박동 상태 표시 */
+.status-tension {
+  color: #fca5a5 !important;
+  text-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+  animation: tensionHeartbeatText 0.85s ease-in-out infinite;
+}
+
+@keyframes tensionHeartbeatText {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.06); }
+  45% { transform: scale(0.99); }
+  65% { transform: scale(1.04); }
+}
+
+/* =========================================
+   3단계 연출: 폴드(FOLD) 카드 날리기 & 좌석 전환
+   ========================================= */
+.muck-flying-card {
+  position: fixed;
+  width: 28px;
+  height: 38px;
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 115;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.75);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+.muck-flying-card::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 3px;
+  border: 1px dashed rgba(251, 191, 36, 0.4);
+}
+
+.action-stamp.fold {
+  border-color: #94a3b8;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 0 12px rgba(148, 163, 184, 0.45);
+}
+
+.seat {
+  transition: filter 0.35s ease, opacity 0.35s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.seat.folded {
+  filter: grayscale(0.88) brightness(0.72);
+  opacity: 0.68;
+}
