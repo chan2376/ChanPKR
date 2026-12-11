@@ -72,6 +72,276 @@ let localFxState = {
 };
 
 // =========================================
+// 실시간 열린 방 목록 디렉터리 (Serverless PeerJS Hub)
+// =========================================
+const LOBBY_HUB_ID = 'chanstable-lobby-hub-v1';
+const lobbyDirectory = {
+  hubPeer: null,
+  isHubOwner: false,
+  clientPeer: null,
+  hubConn: null,
+  rooms: {},             // { [code]: { code, hostName, gameMode, playerCount, maxPlayers, sb, bb, isPlaying, updatedAt } }
+  heartbeatTimer: null,
+  cleanupTimer: null
+};
+
+function initLobbyDirectory() {
+  injectOpenRoomsPanel();
+  fetchOpenRoomsList();
+}
+
+function injectOpenRoomsPanel() {
+  const screen2 = document.getElementById('screen-2');
+  if (!screen2 || document.getElementById('open-rooms-panel')) return;
+
+  const panel = document.createElement('div');
+  panel.id = 'open-rooms-panel';
+  panel.className = 'open-rooms-panel';
+  panel.innerHTML = `
+    <div class="open-rooms-header">
+      <div class="open-rooms-title">🟢 현재 열려 있는 테이블</div>
+      <button type="button" class="open-rooms-refresh" onclick="fetchOpenRoomsList()">🔄 새로고침</button>
+    </div>
+    <div id="open-rooms-list" class="open-rooms-list">
+      <div class="open-rooms-empty">열린 방 목록을 불러오는 중입니다...</div>
+    </div>
+  `;
+
+  const firstChild = screen2.firstElementChild;
+  if (firstChild && firstChild.nextSibling) {
+    screen2.insertBefore(panel, firstChild.nextSibling);
+  } else {
+    screen2.appendChild(panel);
+  }
+}
+
+function renderOpenRoomsList(roomsObj) {
+  const listEl = document.getElementById('open-rooms-list');
+  if (!listEl) return;
+
+  const now = Date.now();
+  const validRooms = Object.values(roomsObj || {}).filter(r => (now - (r.updatedAt || 0)) < 9000);
+
+  if (validRooms.length === 0) {
+    listEl.innerHTML = `<div class="open-rooms-empty">현재 열려 있는 공개 방이 없습니다. 아래에서 종목을 선택해 첫 테이블을 열어보세요!</div>`;
+    return;
+  }
+
+  const modeNames = { holdem: '텍사스 홀덤', omaha: '오마하', seven: '세븐포커' };
+  listEl.innerHTML = '';
+
+  validRooms.forEach(room => {
+    const isFull = room.playerCount >= (room.maxPlayers || 7);
+    const item = document.createElement('div');
+    item.className = 'open-room-item';
+
+    const info = document.createElement('div');
+    info.className = 'open-room-info';
+
+    const top = document.createElement('div');
+    top.className = 'open-room-top';
+
+    const modeBadge = document.createElement('span');
+    modeBadge.className = 'open-room-mode';
+    modeBadge.textContent = modeNames[room.gameMode] || '텍사스 홀덤';
+
+    const hostText = document.createElement('span');
+    hostText.className = 'open-room-host';
+    hostText.textContent = `[${room.code}] ${room.hostName} 님의 방`;
+
+    top.append(modeBadge, hostText);
+
+    const meta = document.createElement('div');
+    meta.className = 'open-room-meta';
+    const stateLabel = room.isPlaying ? '게임 진행중' : '대기중';
+    meta.textContent = `인원 ${room.playerCount}/${room.maxPlayers || 7}명 · 블라인드 ${room.sb}/${room.bb} · ${stateLabel}`;
+
+    info.append(top, meta);
+
+    const joinBtn = document.createElement('button');
+    joinBtn.type = 'button';
+    joinBtn.className = 'open-room-join-btn';
+    joinBtn.disabled = isFull;
+    joinBtn.textContent = isFull ? '만석' : '바로 입장';
+    joinBtn.onclick = () => quickJoinFromLobby(room.code, room.gameMode);
+
+    item.append(info, joinBtn);
+    listEl.appendChild(item);
+  });
+}
+
+function unregisterCurrentRoom() {
+  if (lobbyDirectory.heartbeatTimer) {
+    clearInterval(lobbyDirectory.heartbeatTimer);
+    lobbyDirectory.heartbeatTimer = null;
+  }
+
+  const code = netState.roomCode;
+  if (!code) return;
+
+  if (lobbyDirectory.isHubOwner) {
+    delete lobbyDirectory.rooms[code];
+    renderOpenRoomsList(lobbyDirectory.rooms);
+  } else if (lobbyDirectory.hubConn && lobbyDirectory.hubConn.open) {
+    lobbyDirectory.hubConn.send({ type: 'UNREGISTER_ROOM', code });
+  }
+}
+
+function quickJoinFromLobby(code, gameMode) {
+  const nameInput = document.getElementById('player-name');
+  let nick = nameInput ? nameInput.value.trim() : '';
+
+  if (!nick) {
+    const entered = prompt('테이블에서 사용할 닉네임을 입력해 주세요:');
+    if (!entered || !entered.trim()) return;
+    nick = entered.trim();
+    if (nameInput) nameInput.value = nick;
+  }
+
+  const codeInput = document.getElementById('invite-code');
+  if (codeInput) codeInput.value = code;
+
+  const modeLabelMap = { holdem: '텍사스 홀덤', omaha: '오마하 홀덤', seven: '세븐포커' };
+  sessionState.gameMode = gameMode || 'holdem';
+  sessionState.gameTitle = modeLabelMap[sessionState.gameMode] || '텍사스 홀덤';
+
+  handleJoinRoom();
+}
+
+function fetchOpenRoomsList() {
+  injectOpenRoomsPanel();
+
+  if (lobbyDirectory.isHubOwner) {
+    renderOpenRoomsList(lobbyDirectory.rooms);
+    return;
+  }
+
+  if (lobbyDirectory.clientPeer && !lobbyDirectory.clientPeer.destroyed) {
+    lobbyDirectory.clientPeer.destroy();
+  }
+
+  const client = new Peer();
+  lobbyDirectory.clientPeer = client;
+
+  client.on('open', () => {
+    const conn = client.connect(LOBBY_HUB_ID);
+    lobbyDirectory.hubConn = conn;
+
+    const fallbackTimer = setTimeout(() => {
+      renderOpenRoomsList({});
+    }, 2500);
+
+    conn.on('open', () => {
+      conn.send({ type: 'GET_ROOMS' });
+    });
+
+    conn.on('data', (data) => {
+      if (data.type === 'ROOM_LIST') {
+        clearTimeout(fallbackTimer);
+        renderOpenRoomsList(data.rooms || {});
+      }
+    });
+
+    conn.on('error', () => {
+      clearTimeout(fallbackTimer);
+      renderOpenRoomsList({});
+    });
+  });
+
+  client.on('error', () => {
+    renderOpenRoomsList({});
+  });
+}
+
+function broadcastDirectoryToClients(hubPeer) {
+  if (!hubPeer || hubPeer.destroyed) return;
+  const now = Date.now();
+  Object.keys(lobbyDirectory.rooms).forEach(code => {
+    if (now - (lobbyDirectory.rooms[code].updatedAt || 0) > 9000) {
+      delete lobbyDirectory.rooms[code];
+    }
+  });
+  renderOpenRoomsList(lobbyDirectory.rooms);
+}
+
+function startHostLobbyRegistration() {
+  if (!netState.isHost || !netState.roomCode) return;
+
+  const buildRoomSnapshot = () => {
+    const hostPlayer = netState.players.find(p => p.isHost) || netState.players[0];
+    return {
+      code: netState.roomCode,
+      hostName: hostPlayer ? hostPlayer.name : '방장',
+      gameMode: netState.gameMode,
+      playerCount: netState.players.length,
+      maxPlayers: 7,
+      sb: netState.sb,
+      bb: netState.bb,
+      isPlaying: gameState.isPlaying,
+      updatedAt: Date.now()
+    };
+  };
+
+  const tryClaimOrRegister = () => {
+    if (!netState.isHost || !netState.roomCode) return;
+
+    if (lobbyDirectory.isHubOwner && lobbyDirectory.hubPeer && !lobbyDirectory.hubPeer.destroyed) {
+      lobbyDirectory.rooms[netState.roomCode] = buildRoomSnapshot();
+      broadcastDirectoryToClients(lobbyDirectory.hubPeer);
+      return;
+    }
+
+    const probePeer = new Peer(LOBBY_HUB_ID);
+    probePeer.on('open', () => {
+      lobbyDirectory.hubPeer = probePeer;
+      lobbyDirectory.isHubOwner = true;
+      lobbyDirectory.rooms[netState.roomCode] = buildRoomSnapshot();
+
+      probePeer.on('connection', (conn) => {
+        conn.on('data', (msg) => {
+          if (msg.type === 'GET_ROOMS') {
+            broadcastDirectoryToClients(probePeer);
+            conn.send({ type: 'ROOM_LIST', rooms: lobbyDirectory.rooms });
+          } else if (msg.type === 'REGISTER_ROOM' && msg.room) {
+            lobbyDirectory.rooms[msg.room.code] = { ...msg.room, updatedAt: Date.now() };
+          } else if (msg.type === 'UNREGISTER_ROOM' && msg.code) {
+            delete lobbyDirectory.rooms[msg.code];
+            renderOpenRoomsList(lobbyDirectory.rooms);
+          }
+        });
+      });
+    });
+
+    probePeer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        if (!lobbyDirectory.clientPeer || lobbyDirectory.clientPeer.destroyed) {
+          lobbyDirectory.clientPeer = new Peer();
+          lobbyDirectory.clientPeer.on('open', () => {
+            const conn = lobbyDirectory.clientPeer.connect(LOBBY_HUB_ID);
+            lobbyDirectory.hubConn = conn;
+            conn.on('open', () => {
+              conn.send({ type: 'REGISTER_ROOM', room: buildRoomSnapshot() });
+            });
+          });
+        } else if (lobbyDirectory.hubConn && lobbyDirectory.hubConn.open) {
+          lobbyDirectory.hubConn.send({ type: 'REGISTER_ROOM', room: buildRoomSnapshot() });
+        } else if (lobbyDirectory.clientPeer.open) {
+          const conn = lobbyDirectory.clientPeer.connect(LOBBY_HUB_ID);
+          lobbyDirectory.hubConn = conn;
+          conn.on('open', () => {
+            conn.send({ type: 'REGISTER_ROOM', room: buildRoomSnapshot() });
+          });
+        }
+      }
+    });
+  };
+
+  tryClaimOrRegister();
+  if (lobbyDirectory.heartbeatTimer) clearInterval(lobbyDirectory.heartbeatTimer);
+  lobbyDirectory.heartbeatTimer = setInterval(tryClaimOrRegister, 3000);
+}
+
+// =========================================
 // Web Audio API 카지노 효과음 엔진
 // =========================================
 const SoundFX = {
@@ -111,7 +381,6 @@ const SoundFX = {
     this.init();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
-    // 카드를 중앙으로 휙 던지는 슬라이드 사운드
     [0, 0.055].forEach((delay, idx) => {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -530,9 +799,11 @@ function animatePotCounter(fromVal, toVal) {
 
 window.addEventListener('DOMContentLoaded', () => {
   if (window.innerWidth <= 768) {
+    document.body.classList.add('mode-mobile');
     document.getElementById('pill-device-icon').textContent = '📱';
     document.getElementById('pill-device-text').textContent = 'Mobile 감지';
   }
+  initLobbyDirectory();
   initDraggableBettingDock();
   startLocalTimerLoop();
 });
@@ -588,10 +859,37 @@ function syncBigBlind(sbValue) {
 }
 
 function navigateTo(step) {
+  if (step !== 4 && netState.roomCode) {
+    if (netState.isHost) {
+      unregisterCurrentRoom();
+    }
+    if (netState.peer && !netState.peer.destroyed) {
+      netState.peer.destroy();
+    }
+    netState.peer = null;
+    netState.isHost = false;
+    netState.roomCode = '';
+    netState.players = [];
+    netState.connections = [];
+    gameState.isPlaying = false;
+  }
+
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.getElementById(`screen-${step}`).classList.add('active');
+  if (step === 2) {
+    fetchOpenRoomsList();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+window.addEventListener('beforeunload', () => {
+  if (netState.isHost && netState.roomCode) {
+    unregisterCurrentRoom();
+  }
+  if (netState.peer && !netState.peer.destroyed) {
+    netState.peer.destroy();
+  }
+});
 
 function generateRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -883,6 +1181,7 @@ function handleCreateRoom() {
       studChosen: false
     }];
 
+    startHostLobbyRegistration();
     enterTableScreen(code);
     renderTable();
   });
@@ -1388,7 +1687,6 @@ function processPlayerAction(playerId, actionType, targetTotalBet) {
         gameState.highestBet = currentPlayer.bet;
       }
 
-      // 최소 레이즈 이상일 때만 이미 액션한 플레이어들에게 재레이즈 기회 부여
       if (isFullRaise) {
         netState.players.forEach(p => {
           if (!p.folded && p.stack > 0) p.acted = false;
@@ -1796,7 +2094,7 @@ function evaluate5CardHand(five) {
   } else if (ranks[0] === 14 && ranks[1] === 5 && ranks[2] === 4 && ranks[3] === 3 && ranks[4] === 2) {
     isStraight = true;
     straightHigh = 5;
-    straightTopSuit = suitVal[sorted[1].s] || 0; // 5의 무늬
+    straightTopSuit = suitVal[sorted[1].s] || 0;
   }
 
   const counts = {};
@@ -1810,7 +2108,6 @@ function evaluate5CardHand(five) {
     .sort((a, b) => b.cnt - a.cnt || b.r - a.r || b.maxSuit - a.maxSuit);
 
   const tieBreaker = groups.reduce((acc, g) => acc * 15 + g.r, 0);
-  // 세븐포커(seven)일 때만 동점 시 스다하클(♠ > ♦ > ♥ > ♣) 가산점 부여
   const studSuitBonus = netState.gameMode === 'seven'
     ? (isStraight ? straightTopSuit : groups[0].maxSuit) * 0.1
     : 0;
@@ -1919,6 +2216,12 @@ function startLocalTimerLoop() {
   }, 150);
 }
 
+function syncMobileDockSpacing() {
+  const bettingVisible = document.getElementById('betting-dock')?.classList.contains('visible');
+  const studVisible = document.getElementById('stud-choice-dock')?.classList.contains('visible');
+  document.body.classList.toggle('has-active-dock', Boolean(bettingVisible || studVisible));
+}
+
 function updateStudChoiceDock() {
   let dock = document.getElementById('stud-choice-dock');
   if (!dock) {
@@ -1942,6 +2245,7 @@ function updateStudChoiceDock() {
 
   if (!shouldShow) {
     dock.classList.remove('visible');
+    syncMobileDockSpacing();
     return;
   }
 
@@ -2003,12 +2307,14 @@ function updateStudChoiceDock() {
 
   dock.append(title, sub, cardsWrap, confirmBtn, timerWrap);
   dock.classList.add('visible');
+  syncMobileDockSpacing();
 }
 
 function updateBettingDock() {
   const dock = document.getElementById('betting-dock');
   if (!gameState.isPlaying || gameState.isTension || gameState.phase === 'STUD_CHOOSE' || gameState.turnIndex === -1) {
     dock.classList.remove('visible');
+    syncMobileDockSpacing();
     return;
   }
 
@@ -2017,10 +2323,12 @@ function updateBettingDock() {
 
   if (!isMyTurn) {
     dock.classList.remove('visible');
+    syncMobileDockSpacing();
     return;
   }
 
   dock.classList.add('visible');
+  syncMobileDockSpacing();
 
   const toCall = Math.max(0, gameState.highestBet - currentPlayer.bet);
   const maxAllowedTotal = getMaxAllowedTotalBet(currentPlayer);
@@ -2356,6 +2664,7 @@ function initDraggableBettingDock() {
   let offsetY = 0;
 
   handle.addEventListener('pointerdown', (e) => {
+    if (window.innerWidth <= 768) return;
     if (e.target.closest('button')) return;
     e.preventDefault();
 

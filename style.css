@@ -1749,3 +1749,290 @@ body.mode-mobile .seat-cards.seven .poker-card.group-gap {
   filter: grayscale(0.88) brightness(0.72);
   opacity: 0.68;
 }
+
+/* =========================================
+   실시간 열린 방 리스트 패널 (게임 선택 화면)
+   ========================================= */
+.open-rooms-panel {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.open-rooms-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.open-rooms-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.open-rooms-refresh {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.open-rooms-refresh:hover {
+  border-color: #fbbf24;
+  color: #fbbf24;
+}
+
+.open-rooms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.open-rooms-empty {
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #94a3b8;
+  background: rgba(2, 6, 23, 0.45);
+  border-radius: 10px;
+}
+
+.open-room-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.open-room-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+
+.open-room-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.open-room-mode {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.open-room-host {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.open-room-meta {
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.open-room-join-btn {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.open-room-join-btn:disabled {
+  background: #475569;
+  color: #cbd5e1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   모바일 모드 (body.mode-mobile & 실제 모바일 기기 통합)
+   ========================================= */
+body.mode-mobile #screen-4.active {
+  padding: 8px 8px 140px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  min-height: calc(100dvh - 56px) !important;
+  overflow-x: hidden !important;
+}
+
+@media (max-width: 768px) {
+  #screen-4.active {
+    padding: 8px 8px 140px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: calc(100dvh - 56px) !important;
+    overflow-x: hidden !important;
+  }
+}
+
+body.mode-mobile .poker-table-wrap,
+body.mode-mobile .table-stage,
+body.mode-mobile .poker-table {
+  position: relative !important;
+  width: min(94vw, 390px) !important;
+  min-width: 0 !important;
+  max-width: 390px !important;
+  height: 500px !important;
+  margin: 18px auto 24px !important;
+  border-radius: 170px !important;
+  border-width: 6px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+body.mode-mobile #seats-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+  z-index: 15 !important;
+}
+
+body.mode-mobile #seats-container .seat {
+  position: absolute !important;
+  pointer-events: auto !important;
+  width: 82px !important;
+  min-width: 82px !important;
+  max-width: 86px !important;
+  padding: 5px 4px !important;
+  border-radius: 11px !important;
+  font-size: 0.68rem !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+body.mode-mobile #seats-container .seat.stud-seat {
+  width: 100px !important;
+  min-width: 100px !important;
+  max-width: 104px !important;
+}
+
+body.mode-mobile #seats-container .seat-0 {
+  top: auto !important; bottom: -22px !important; left: 50% !important; right: auto !important;
+  transform: translateX(-50%) !important; z-index: 22 !important;
+}
+body.mode-mobile #seats-container .seat-1 {
+  top: auto !important; bottom: 22% !important; left: -8px !important; right: auto !important; transform: none !important;
+}
+body.mode-mobile #seats-container .seat-2 {
+  top: 21% !important; bottom: auto !important; left: -8px !important; right: auto !important; transform: none !important;
+}
+body.mode-mobile #seats-container .seat-3 {
+  top: -16px !important; bottom: auto !important; left: 27% !important; right: auto !important; transform: translateX(-50%) !important;
+}
+body.mode-mobile #seats-container .seat-4 {
+  top: -16px !important; bottom: auto !important; left: 73% !important; right: auto !important; transform: translateX(-50%) !important;
+}
+body.mode-mobile #seats-container .seat-5 {
+  top: 21% !important; bottom: auto !important; left: auto !important; right: -8px !important; transform: none !important;
+}
+body.mode-mobile #seats-container .seat-6 {
+  top: auto !important; bottom: 22% !important; left: auto !important; right: -8px !important; transform: none !important;
+}
+
+body.mode-mobile .table-center,
+body.mode-mobile .center-board {
+  position: absolute !important;
+  top: 41% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 196px !important;
+  max-width: 64% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  z-index: 12 !important;
+  text-align: center !important;
+}
+
+body.mode-mobile #table-status-text { font-size: 0.7rem !important; line-height: 1.25 !important; padding: 3px 8px !important; max-width: 185px !important; word-break: keep-all !important; }
+body.mode-mobile #pot-badge { padding: 3px 10px !important; font-size: 0.74rem !important; }
+body.mode-mobile #community-cards { display: flex !important; gap: 3px !important; justify-content: center !important; }
+body.mode-mobile #community-cards .poker-card,
+body.mode-mobile #community-cards .card-slot { width: 30px !important; height: 42px !important; font-size: 0.7rem !important; border-radius: 5px !important; }
+
+body.mode-mobile .seat-cards { display: flex !important; justify-content: center !important; gap: 2px !important; margin-bottom: 2px !important; }
+body.mode-mobile .seat-cards .poker-card { width: 22px !important; height: 31px !important; font-size: 0.62rem !important; border-radius: 4px !important; padding: 1px !important; }
+body.mode-mobile .seat-cards.omaha .poker-card + .poker-card { margin-left: -6px !important; }
+body.mode-mobile .seat-cards.seven .poker-card { width: 19px !important; height: 27px !important; font-size: 0.55rem !important; }
+body.mode-mobile .seat-cards.seven .poker-card + .poker-card { margin-left: -7px !important; }
+body.mode-mobile .seat-cards.seven .poker-card.group-gap { margin-left: -3px !important; }
+body.mode-mobile .seat-name { font-size: 0.68rem !important; max-width: 74px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; margin: 0 auto !important; }
+body.mode-mobile .seat-stack { font-size: 0.64rem !important; }
+body.mode-mobile .seat-bet,
+body.mode-mobile .seat-hand-rank,
+body.mode-mobile .seat-status-tag { font-size: 0.6rem !important; padding: 1px 5px !important; }
+
+body.mode-mobile #betting-dock,
+body.mode-mobile .stud-choice-dock {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 8px !important;
+  top: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(94vw, 410px) !important;
+  padding: 8px 10px !important;
+  border-radius: 14px !important;
+  z-index: 80 !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+  body:not(.mode-pc) .poker-table-wrap,
+  body:not(.mode-pc) .table-stage,
+  body:not(.mode-pc) .poker-table {
+    width: 94vw !important;
+    height: calc(100dvh - 220px) !important;
+    min-height: 410px !important;
+    max-height: 520px !important;
+  }
+}
