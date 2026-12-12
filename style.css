@@ -2706,3 +2706,280 @@ body[data-theme="glass"] #pill-leave {
 .seat-cards.three-cards .poker-card:first-child {
   margin-left: 0;
 }
+
+/* =========================================
+   ⚡ 액티브 증강 발동 전용 애니메이션 (Cut-in & FX)
+   ========================================= */
+.augment-cutin-banner {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.7);
+  z-index: 9800;
+  padding: 12px 26px;
+  border-radius: 999px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 58, 138, 0.95) 50%, rgba(15, 23, 42, 0.92) 100%);
+  border: 2px solid #38bdf8;
+  box-shadow: 0 10px 32px rgba(2, 132, 199, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: augCutinPop 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.augment-cutin-banner.aug-communism {
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.95) 0%, rgba(185, 28, 28, 0.98) 50%, rgba(127, 29, 29, 0.95) 100%);
+  border-color: #fbbf24;
+  color: #fef08a;
+  box-shadow: 0 10px 35px rgba(220, 38, 38, 0.7), inset 0 1px 1px rgba(254, 240, 138, 0.5);
+}
+
+.augment-cutin-banner.aug-self_destruct {
+  background: linear-gradient(90deg, rgba(69, 10, 10, 0.95) 0%, rgba(234, 88, 12, 0.96) 50%, rgba(69, 10, 10, 0.95) 100%);
+  border-color: #fb923c;
+  box-shadow: 0 10px 35px rgba(234, 88, 12, 0.75);
+}
+
+.augment-cutin-banner.aug-hypnosis {
+  background: linear-gradient(90deg, rgba(46, 16, 101, 0.95) 0%, rgba(126, 34, 206, 0.96) 50%, rgba(46, 16, 101, 0.95) 100%);
+  border-color: #e879f9;
+  box-shadow: 0 10px 35px rgba(192, 38, 211, 0.7);
+}
+
+@keyframes augCutinPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -35%) scale(0.65);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  26% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -68%) scale(0.92);
+  }
+}
+
+/* 좌석 간 강탈/교환 비행 카드 */
+.aug-flying-card {
+  position: fixed;
+  width: 34px;
+  height: 48px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.8);
+  z-index: 9750;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+/* 🌀 문품번의 최면술 파동 링 */
+.hypnosis-wave {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 4px solid rgba(232, 121, 249, 0.85);
+  box-shadow: 0 0 24px rgba(192, 38, 211, 0.8), inset 0 0 18px rgba(232, 121, 249, 0.5);
+  transform: translate(-50%, -50%) scale(0.2);
+  pointer-events: none;
+  z-index: 9700;
+  animation: hypnosisExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes hypnosisExpand {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(11) rotate(180deg);
+  }
+}
+
+/* 💣 자폭 폭발 충격파 */
+.boom-shockwave {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(249, 115, 22, 0.8) 45%, rgba(220, 38, 38, 0) 75%);
+  transform: translate(-50%, -50%) scale(0.3);
+  pointer-events: none;
+  z-index: 9750;
+  animation: boomBlast 0.65s ease-out forwards;
+}
+
+@keyframes boomBlast {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.2);
+  }
+}
+
+/* ☭ 공산주의 붉은 황금 파동 */
+.communism-wave {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 5px solid #fbbf24;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.35) 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0.3);
+  pointer-events: none;
+  z-index: 9700;
+  animation: communismSweep 0.85s ease-out forwards;
+}
+
+@keyframes communismSweep {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(9.5);
+  }
+}
+
+/* =========================================
+   🛡️ 패시브 증강 발동 미니 연출 (은은한 좌석 펄스 & 팝업)
+   ========================================= */
+.seat.passive-pulse {
+  animation: passiveSeatGlow 0.85s ease-out;
+}
+
+@keyframes passiveSeatGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75);
+  }
+  45% {
+    box-shadow: 0 0 16px 4px rgba(52, 211, 153, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+  }
+}
+
+.seat-aug-chip.passive-triggered {
+  animation: passiveBadgePing 0.85s ease-out;
+}
+
+@keyframes passiveBadgePing {
+  0% {
+    transform: scale(1);
+    background: rgba(16, 185, 129, 0.65);
+    border-color: #6ee7b7;
+    color: #ffffff;
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.seat-passive-pop {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(110, 231, 183, 0.65);
+  color: #a7f3d0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 60;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  animation: passiveFloatUp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes passiveFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.88);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -16px) scale(0.95);
+  }
+}
+
+/* =========================================
+   🔥 액티브 증강: 분탕 (보드 전소 & 불카드 투척)
+   ========================================= */
+.augment-cutin-banner.aug-sabotage {
+  background: linear-gradient(90deg, rgba(124, 45, 18, 0.96) 0%, rgba(220, 38, 38, 0.98) 50%, rgba(124, 45, 18, 0.96) 100%);
+  border-color: #fdba74;
+  color: #fef3c7;
+  box-shadow: 0 10px 36px rgba(234, 88, 12, 0.85), inset 0 1px 1px rgba(254, 243, 199, 0.6);
+}
+
+.aug-fire-card {
+  position: fixed;
+  width: 36px;
+  height: 50px;
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 35%, #fef08a 0%, #f97316 55%, #b91c1c 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 22px #f97316, 0 0 38px #dc2626;
+  z-index: 9760;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.board-burned-notice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.72) 0%, rgba(28, 25, 23, 0.88) 100%);
+  border: 1px dashed rgba(251, 146, 60, 0.7);
+  color: #fed7aa;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 14px rgba(220, 38, 38, 0.35);
+}

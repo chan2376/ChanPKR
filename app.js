@@ -103,8 +103,16 @@ const AUGMENT_CATALOG = [
     name: '문품번의 최면술',
     icon: '🌀',
     type: 'active',
-    maxUses: 1,
-    desc: '[게임당 1회] 해당 핸드 동안 본인을 포함한 모든 플레이어의 홀카드 중 무작위 1장을 전원에게 공개합니다.'
+    maxUses: 3,
+    desc: '[게임당 3회] 해당 핸드 동안 본인을 제외한 모든 상대 플레이어의 홀카드 중 무작위 1장을 전원에게 공개합니다.'
+  },
+  {
+    id: 'sabotage',
+    name: '분탕',
+    icon: '🔥',
+    type: 'active',
+    maxUses: 3,
+    desc: '[게임당 3회] 내 핸드에 불을 붙여 보드에 던집니다. 내가 폴드하는 대신 판의 모든 커뮤니티 카드가 사라지며, 이번 핸드는 각자의 홀카드로만 족보를 겨룹니다.'
   }
 ];
 
@@ -137,10 +145,12 @@ const gameState = {
   // 증강 포커 전용 상태
   handNumber: 0,
   erebusActive: false,
+  boardBurned: false,
   hypnosisCards: {},      // { playerId: cardCode }
   myAugmentOffer: [],     // 현재 선택 대기 중인 3개 증강 ID
   augmentChosenCount: 0,
-  augmentTotalCount: 0
+  augmentTotalCount: 0,
+  passiveEvents: []       // [{ seq, playerId, augId, text }]
 };
 
 // 방장 전용 비공개 데이터 및 타이머
@@ -152,7 +162,8 @@ const hostSecret = {
   botTimer: null,
   turnTimer: null,
   tensionTimer: null,
-  actionSeq: 0
+  actionSeq: 0,
+  passiveSeq: 0
 };
 
 const studPickState = {
@@ -171,6 +182,7 @@ let isJoiningRoom = false;
 let isHandlingHostDisconnect = false;
 let localFxState = {
   lastActionSeq: 0,
+  lastPassiveSeq: 0,
   lastTensionStep: 0,
   displayedPot: 0,
   potAnimFrame: null
@@ -872,6 +884,79 @@ const SoundFX = {
       osc.start(now + idx * 0.08);
       osc.stop(now + idx * 0.08 + 0.38);
     });
+  },
+
+  augmentSkill(augId) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    if (augId === 'self_destruct' || augId === 'sabotage') {
+      // 💣 폭발 저음 효과음
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+      return;
+    }
+
+    if (augId === 'hypnosis') {
+      // 🌀 최면술 신비로운 몽환 파동음
+      [440, 554.37, 659.25, 880].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + idx * 0.06 + 0.25);
+        gain.gain.setValueAtTime(0.11, now + idx * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.06);
+        osc.stop(now + idx * 0.06 + 0.3);
+      });
+      return;
+    }
+
+    // 🦝 좀도둑 / 🔄 거래 / ☭ 공산주의 발동 사운드
+    [660, 990, 1320].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+      gain.gain.setValueAtTime(0.13, now + idx * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.18);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + idx * 0.05);
+      osc.stop(now + idx * 0.05 + 0.2);
+    });
+  },
+
+  passivePing() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(740, now);
+    osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.11);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
   }
 };
 
@@ -1014,6 +1099,168 @@ function triggerFoldCardToss(seatEl) {
   }
 }
 
+function animateCardSwapFlight(fromSeat, toSeat, emoji = '🃏') {
+  if (!fromSeat || !toSeat) return;
+  const r1 = fromSeat.getBoundingClientRect();
+  const r2 = toSeat.getBoundingClientRect();
+  const startX = r1.left + r1.width / 2;
+  const startY = r1.top + r1.height / 2;
+  const endX = r2.left + r2.width / 2;
+  const endY = r2.top + r2.height / 2;
+
+  const card = document.createElement('div');
+  card.className = 'aug-flying-card';
+  card.textContent = emoji;
+  card.style.left = `${startX}px`;
+  card.style.top = `${startY}px`;
+  document.body.appendChild(card);
+
+  const midX = (startX + endX) / 2;
+  const midY = Math.min(startY, endY) - 45;
+
+  const anim = card.animate([
+    { left: `${startX}px`, top: `${startY}px`, transform: 'translate(-50%, -50%) scale(0.8) rotate(0deg)', opacity: 1 },
+    { left: `${midX}px`, top: `${midY}px`, transform: 'translate(-50%, -50%) scale(1.25) rotate(180deg)', opacity: 1, offset: 0.5 },
+    { left: `${endX}px`, top: `${endY}px`, transform: 'translate(-50%, -50%) scale(0.85) rotate(360deg)', opacity: 0.2 }
+  ], {
+    duration: 580,
+    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    fill: 'forwards'
+  });
+
+  anim.onfinish = () => card.remove();
+}
+
+function triggerAugmentVisualFX(action) {
+  if (!action || !action.augId) return;
+
+  SoundFX.augmentSkill(action.augId);
+
+  // 1) 중앙 스킬 컷인 배너
+  const banner = document.createElement('div');
+  banner.className = `augment-cutin-banner aug-${action.augId}`;
+  banner.textContent = action.label;
+  document.body.appendChild(banner);
+  setTimeout(() => banner.remove(), 1400);
+
+  const casterSeat = document.querySelector(`.seat[data-player-id="${action.playerId}"]`);
+  const targetSeat = action.targetId ? document.querySelector(`.seat[data-player-id="${action.targetId}"]`) : null;
+
+  // 2) 스킬별 전용 파티클 / 웨이브 연출
+  if (action.augId === 'pickpocket') {
+    animateCardSwapFlight(targetSeat, casterSeat, '🦝');
+  } else if (action.augId === 'trade') {
+    animateCardSwapFlight(casterSeat, targetSeat, '🔄');
+    setTimeout(() => animateCardSwapFlight(targetSeat, casterSeat, '🔄'), 90);
+  } else if (action.augId === 'hypnosis') {
+    [0, 180].forEach(delay => {
+      setTimeout(() => {
+        const wave = document.createElement('div');
+        wave.className = 'hypnosis-wave';
+        document.body.appendChild(wave);
+        setTimeout(() => wave.remove(), 1000);
+      }, delay);
+    });
+  } else if (action.augId === 'self_destruct') {
+    triggerAllInDramaticFX();
+    [casterSeat, targetSeat].forEach(seat => {
+      if (!seat) return;
+      const rect = seat.getBoundingClientRect();
+      const boom = document.createElement('div');
+      boom.className = 'boom-shockwave';
+      boom.style.left = `${rect.left + rect.width / 2}px`;
+      boom.style.top = `${rect.top + rect.height / 2}px`;
+      document.body.appendChild(boom);
+      setTimeout(() => boom.remove(), 700);
+      triggerFoldCardToss(seat);
+    });
+  } else if (action.augId === 'communism') {
+    [0, 160].forEach(delay => {
+      setTimeout(() => {
+        const wave = document.createElement('div');
+        wave.className = 'communism-wave';
+        document.body.appendChild(wave);
+        setTimeout(() => wave.remove(), 900);
+      }, delay);
+    });
+  } else if (action.augId === 'sabotage') {
+    const commBox = document.getElementById('community-cards');
+    if (casterSeat && commBox) {
+      const r1 = casterSeat.getBoundingClientRect();
+      const r2 = commBox.getBoundingClientRect();
+      const startX = r1.left + r1.width / 2;
+      const startY = r1.top + r1.height / 2;
+      const endX = r2.left + r2.width / 2;
+      const endY = r2.top + r2.height / 2;
+
+      const fireCard = document.createElement('div');
+      fireCard.className = 'aug-fire-card';
+      fireCard.textContent = '🔥';
+      fireCard.style.left = `${startX}px`;
+      fireCard.style.top = `${startY}px`;
+      document.body.appendChild(fireCard);
+
+      const anim = fireCard.animate([
+        { left: `${startX}px`, top: `${startY}px`, transform: 'translate(-50%, -50%) scale(0.85) rotate(0deg)', opacity: 1 },
+        { left: `${(startX + endX) / 2}px`, top: `${Math.min(startY, endY) - 55}px`, transform: 'translate(-50%, -50%) scale(1.3) rotate(220deg)', opacity: 1, offset: 0.55 },
+        { left: `${endX}px`, top: `${endY}px`, transform: 'translate(-50%, -50%) scale(1.1) rotate(420deg)', opacity: 0.2 }
+      ], {
+        duration: 460,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      });
+
+      anim.onfinish = () => {
+        fireCard.remove();
+        triggerAllInDramaticFX();
+        const boom = document.createElement('div');
+        boom.className = 'boom-shockwave';
+        boom.style.left = `${endX}px`;
+        boom.style.top = `${endY}px`;
+        document.body.appendChild(boom);
+        setTimeout(() => boom.remove(), 700);
+      };
+    }
+  }
+}
+
+function triggerPassiveVisualFX() {
+  const events = gameState.passiveEvents || [];
+  const freshEvents = events.filter(ev => ev.seq > localFxState.lastPassiveSeq);
+  if (freshEvents.length === 0) return;
+
+  localFxState.lastPassiveSeq = freshEvents[freshEvents.length - 1].seq;
+
+  freshEvents.forEach((ev, idx) => {
+    setTimeout(() => {
+      const seatEl = document.querySelector(`.seat[data-player-id="${ev.playerId}"]`);
+      if (!seatEl) return;
+
+      SoundFX.passivePing();
+
+      // 1) 좌석 테두리 은은한 발광
+      seatEl.classList.remove('passive-pulse');
+      void seatEl.offsetWidth;
+      seatEl.classList.add('passive-pulse');
+
+      // 2) 해당 패시브 배지 살짝 반짝임
+      const chipEl = seatEl.querySelector(`.seat-aug-chip[data-aug-id="${ev.augId}"]`);
+      if (chipEl) {
+        chipEl.classList.remove('passive-triggered');
+        void chipEl.offsetWidth;
+        chipEl.classList.add('passive-triggered');
+      }
+
+      // 3) 좌석 위 작은 알림 태그
+      const pop = document.createElement('div');
+      pop.className = 'seat-passive-pop';
+      pop.textContent = ev.text;
+      seatEl.appendChild(pop);
+      setTimeout(() => pop.remove(), 1200);
+    }, idx * 160);
+  });
+}
+
 function triggerBettingVisualFX() {
   const action = gameState.lastAction;
   const potAmountEl = document.getElementById('pot-amount');
@@ -1033,6 +1280,10 @@ function triggerBettingVisualFX() {
   }
 
   localFxState.lastActionSeq = action.seq;
+  if (action.augId) {
+    triggerAugmentVisualFX(action);
+  }
+
   const startPot = localFxState.displayedPot;
   const targetPot = gameState.pot;
 
@@ -1279,6 +1530,7 @@ function navigateTo(step) {
     gameState.isPlaying = false;
     gameState.isTension = false;
     gameState.erebusActive = false;
+    gameState.boardBurned = false;
     gameState.hypnosisCards = {};
     gameState.myAugmentOffer = [];
     gameState.myCards = [];
@@ -1590,6 +1842,8 @@ function processActiveAugment(playerId, augId) {
     gameState.lastAction = {
       seq: hostSecret.actionSeq,
       playerId,
+      targetId: victim.id,
+      augId: 'pickpocket',
       type: 'RAISE',
       label: `🦝 좀도둑! (${victim.name} 패 1장 강탈)`,
       amount: 0,
@@ -1626,6 +1880,8 @@ function processActiveAugment(playerId, augId) {
     gameState.lastAction = {
       seq: hostSecret.actionSeq,
       playerId,
+      targetId: partner.id,
+      augId: 'trade',
       type: 'RAISE',
       label: `🔄 거래 성사! (${partner.name}와 패 교환)`,
       amount: 0,
@@ -1637,12 +1893,12 @@ function processActiveAugment(playerId, augId) {
     return;
   }
 
-  // 3) 🌀 문품번의 최면술: 본인 포함 전원 랜덤 카드 1장 공개
+  // 3) 🌀 문품번의 최면술: 본인 제외 상대 전원 랜덤 카드 1장 공개
   if (augId === 'hypnosis') {
     augSlot.remainingUses -= 1;
     gameState.hypnosisCards = {};
     netState.players.forEach(p => {
-      if (!p.folded) {
+      if (!p.folded && p.id !== playerId) {
         const hand = hostSecret.hands[p.id] || [];
         if (hand.length > 0) {
           gameState.hypnosisCards[p.id] = hand[Math.floor(Math.random() * hand.length)];
@@ -1653,8 +1909,10 @@ function processActiveAugment(playerId, augId) {
     gameState.lastAction = {
       seq: hostSecret.actionSeq,
       playerId,
+      targetId: null,
+      augId: 'hypnosis',
       type: 'RAISE',
-      label: `🌀 문품번의 최면술! (전원 1장 공개)`,
+      label: `🌀 문품번의 최면술! (상대 전원 1장 공개)`,
       amount: 0,
       isOverbet: false,
       isAllIn: false
@@ -1691,6 +1949,8 @@ function processActiveAugment(playerId, augId) {
     gameState.lastAction = {
       seq: hostSecret.actionSeq,
       playerId,
+      targetId: victimPlayer ? victimPlayer.id : null,
+      augId: 'self_destruct',
       type: 'FOLD',
       label: victimPlayer ? `💣 자폭! (${victimPlayer.name} 동반 폴드)` : '💣 자폭!',
       amount: 0,
@@ -1724,6 +1984,8 @@ function processActiveAugment(playerId, augId) {
     gameState.lastAction = {
       seq: hostSecret.actionSeq,
       playerId,
+      targetId: null,
+      augId: 'communism',
       type: 'CALL',
       label: `☭ 공산주의 발동! (전원 강제 콜)`,
       amount: totalCollected,
@@ -1735,6 +1997,31 @@ function processActiveAugment(playerId, augId) {
     const playersWhoCanBet = activePlayers.filter(p => p.stack > 0);
     proceedToNextStreet(playersWhoCanBet.length);
     broadcastRoomState();
+  }
+
+  // 6) 🔥 분탕: 시전자 폴드 + 보드 전소(커뮤니티 카드 영구 소멸)
+  if (augId === 'sabotage') {
+    augSlot.remainingUses -= 1;
+    currentPlayer.folded = true;
+    currentPlayer.acted = true;
+    gameState.boardBurned = true;
+    gameState.communityCards = [];
+
+    gameState.lastAction = {
+      seq: hostSecret.actionSeq,
+      playerId,
+      targetId: null,
+      augId: 'sabotage',
+      type: 'FOLD',
+      label: `🔥 분탕! (${currentPlayer.name} 보드 폭파 · 홀카드 승부)`,
+      amount: 0,
+      isOverbet: false,
+      isAllIn: false
+    };
+
+    advanceTurnOrRound();
+    broadcastRoomState();
+    return;
   }
 }
 
@@ -2157,9 +2444,11 @@ function handleJoinRoom() {
         gameState.lastAction = data.lastAction || null;
         gameState.handNumber = data.handNumber || 0;
         gameState.erebusActive = Boolean(data.erebusActive);
+        gameState.boardBurned = Boolean(data.boardBurned);
         gameState.hypnosisCards = data.hypnosisCards || {};
         gameState.augmentChosenCount = data.augmentChosenCount || 0;
         gameState.augmentTotalCount = data.augmentTotalCount || 0;
+        gameState.passiveEvents = data.passiveEvents || [];
 
         if (data.phase !== 'AUGMENT_CHOOSE') {
           gameState.myAugmentOffer = [];
@@ -2267,6 +2556,7 @@ function resetTableGame() {
   gameState.lastAction = null;
   gameState.handNumber = 0;
   gameState.erebusActive = false;
+  gameState.boardBurned = false;
   gameState.hypnosisCards = {};
   gameState.myAugmentOffer = [];
 
@@ -2312,9 +2602,11 @@ function broadcastRoomState(resetCards = false) {
     lastAction: gameState.lastAction,
     handNumber: gameState.handNumber,
     erebusActive: gameState.erebusActive,
+    boardBurned: gameState.boardBurned,
     hypnosisCards: gameState.hypnosisCards,
     augmentChosenCount: gameState.augmentChosenCount,
     augmentTotalCount: gameState.augmentTotalCount,
+    passiveEvents: gameState.passiveEvents,
     resetCards
   };
   netState.connections.forEach(conn => {
@@ -2432,6 +2724,20 @@ function revealAllPlayersHandsOnRoundEnd() {
   });
 }
 
+function recordPassiveEvent(playerId, augId, text) {
+  if (!netState.isHost) return;
+  hostSecret.passiveSeq += 1;
+  gameState.passiveEvents.push({
+    seq: hostSecret.passiveSeq,
+    playerId,
+    augId,
+    text
+  });
+  if (gameState.passiveEvents.length > 12) {
+    gameState.passiveEvents.shift();
+  }
+}
+
 // 핸드 종료 후 증강 패시브 정산 (복리 이자 7% & 부활 100칩)
 function applyEndOfHandAugmentEffects() {
   if (netState.gameMode !== 'augment') return;
@@ -2441,11 +2747,13 @@ function applyEndOfHandAugmentEffects() {
     if (!p.folded && p.stack > 0 && playerHasAugment(p, 'compound_interest')) {
       const bonus = Math.max(1, Math.floor(p.stack * 0.07));
       p.stack += bonus;
+      recordPassiveEvent(p.id, 'compound_interest', `📈 복리 +${bonus.toLocaleString()}`);
     }
 
     // 2) 🧟 부활: 보유 칩이 0개가 되면 100칩을 가지고 부활
     if (p.stack <= 0 && playerHasAugment(p, 'resurrection')) {
       p.stack = 100;
+      recordPassiveEvent(p.id, 'resurrection', '🧟 부활 +100');
     }
   });
 }
@@ -2485,6 +2793,7 @@ function startHoldemGame() {
   gameState.handRanks = {};
   gameState.lastAction = null;
   gameState.erebusActive = false;
+  gameState.boardBurned = false;
   gameState.hypnosisCards = {};
   gameState.turnSeq += 1;
   gameState.handNumber += 1;
@@ -2706,6 +3015,7 @@ function processPlayerAction(playerId, actionType, targetTotalBet) {
       if (netState.gameMode === 'augment' && playerHasAugment(currentPlayer, 'erebus') && !gameState.erebusActive) {
         gameState.erebusActive = true;
         triggeredErebus = true;
+        recordPassiveEvent(playerId, 'erebus', '🌑 시야 차단');
       }
 
       const isOverbet = potBeforeAction > 0 && additionalPay >= potBeforeAction * 2;
@@ -2823,6 +3133,13 @@ function startAllInTensionRunout(mode) {
         broadcastRoomState();
       }
     } else {
+      if (gameState.boardBurned) {
+        gameState.isTension = false;
+        hostSecret.tensionTimer = null;
+        resolveShowdown();
+        broadcastRoomState();
+        return;
+      }
       if (gameState.communityCards.length < 5) {
         if (gameState.communityCards.length === 0) {
           gameState.phase = 'FLOP';
@@ -2916,17 +3233,23 @@ function proceedToNextStreet(bettableCount) {
 
   if (gameState.phase === 'PREFLOP') {
     gameState.phase = 'FLOP';
-    gameState.communityCards.push(
-      hostSecret.deck.pop(),
-      hostSecret.deck.pop(),
-      hostSecret.deck.pop()
-    );
+    if (!gameState.boardBurned) {
+      gameState.communityCards.push(
+        hostSecret.deck.pop(),
+        hostSecret.deck.pop(),
+        hostSecret.deck.pop()
+      );
+    }
   } else if (gameState.phase === 'FLOP') {
     gameState.phase = 'TURN';
-    gameState.communityCards.push(hostSecret.deck.pop());
+    if (!gameState.boardBurned) {
+      gameState.communityCards.push(hostSecret.deck.pop());
+    }
   } else if (gameState.phase === 'TURN') {
     gameState.phase = 'RIVER';
-    gameState.communityCards.push(hostSecret.deck.pop());
+    if (!gameState.boardBurned) {
+      gameState.communityCards.push(hostSecret.deck.pop());
+    }
   } else if (gameState.phase === 'RIVER') {
     resolveShowdown();
     return;
@@ -2974,6 +3297,9 @@ function evaluatePlayerShowdownHand(holeCards, boardCards, player = null) {
   }
 
   const hasFourFlush = netState.gameMode === 'augment' && player && playerHasAugment(player, 'four_card_flush');
+  if (netState.gameMode === 'augment' && gameState.boardBurned) {
+    return evaluate7CardHand([...holeCards], hasFourFlush);
+  }
   return evaluate7CardHand([...holeCards, ...boardCards], hasFourFlush);
 }
 
@@ -3025,6 +3351,14 @@ function resolveShowdown() {
     const evalResult = evaluatePlayerShowdownHand(hole, gameState.communityCards, p);
     scores[p.id] = evalResult.score;
     gameState.handRanks[p.id] = evalResult.label;
+
+    if (netState.gameMode === 'augment') {
+      if (playerHasAugment(p, 'mo_or_do')) {
+        recordPassiveEvent(p.id, 'mo_or_do', `${evalResult.label}`);
+      } else if (evalResult.label === '4장 플러시') {
+        recordPassiveEvent(p.id, 'four_card_flush', '♠ 4장 플러시!');
+      }
+    }
   });
 
   const contributors = netState.players.filter(p => p.totalHandBet > 0);
@@ -3685,6 +4019,7 @@ function renderTable() {
           const chip = document.createElement('span');
           const isDepleted = meta.type === 'active' && slot.remainingUses <= 0;
           chip.className = `seat-aug-chip ${meta.type === 'active' ? 'active-skill' : ''} ${isDepleted ? 'depleted' : ''}`;
+          chip.dataset.augId = slot.id;
           chip.textContent = meta.type === 'active'
             ? `${meta.icon}${meta.name}(${slot.remainingUses})`
             : `${meta.icon}${meta.name}`;
@@ -3756,13 +4091,20 @@ function renderTable() {
   }
 
   commBox.innerHTML = '';
-  for (let c = 0; c < 5; c++) {
-    if (gameState.communityCards[c]) {
-      commBox.appendChild(createCardElement(gameState.communityCards[c], false, false, isErebusDark, false));
-    } else {
-      const slot = document.createElement('div');
-      slot.className = 'card-slot';
-      commBox.appendChild(slot);
+  if (gameState.boardBurned) {
+    const burnedBanner = document.createElement('div');
+    burnedBanner.className = 'board-burned-notice';
+    burnedBanner.textContent = '🔥 분탕으로 보드 전소됨 · 홀카드로만 승부';
+    commBox.appendChild(burnedBanner);
+  } else {
+    for (let c = 0; c < 5; c++) {
+      if (gameState.communityCards[c]) {
+        commBox.appendChild(createCardElement(gameState.communityCards[c], false, false, isErebusDark, false));
+      } else {
+        const slot = document.createElement('div');
+        slot.className = 'card-slot';
+        commBox.appendChild(slot);
+      }
     }
   }
 
@@ -3822,6 +4164,7 @@ function renderTable() {
   updateStudChoiceDock();
   updateBettingDock();
   updateMyHandHUD();
+  triggerPassiveVisualFX();
 }
 
 function copyRoomCode() {
